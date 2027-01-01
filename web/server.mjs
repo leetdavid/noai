@@ -8,12 +8,16 @@ const contentTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
 };
 
 function getFilePath(url) {
   const requestedPath = new URL(url, "http://localhost").pathname;
-  const path = requestedPath === "/" ? "index.html" : requestedPath.slice(1);
+  const page = requestedPath.replace(/\/+$/, "") || "/index";
+  const path = (extname(page) ? page : `${page}.html`).slice(1);
   const filePath = resolve(root, normalize(path));
   return filePath === root || filePath.startsWith(`${root}/`) ? filePath : null;
 }
@@ -31,7 +35,8 @@ const server = createServer(async (request, response) => {
     response.end(file);
   } catch {
     const fallback = await readFile(join(root, "index.html"));
-    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    // An unknown address still shows the home page, but tells crawlers it doesn't exist.
+    response.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
     response.end(fallback);
   }
 });

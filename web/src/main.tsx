@@ -1,4 +1,4 @@
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 
 import { HomeApp } from "./home";
 import { MaintainApp } from "./maintain";
@@ -12,12 +12,17 @@ if (!root) {
 }
 
 const path = window.location.pathname.replace(/\/+$/, "") || "/";
-createRoot(root).render(
+const app =
   path === "/maintain" ? (
     <MaintainApp />
   ) : path === "/submit" ? (
     <SubmitApp />
   ) : (
     <HomeApp />
-  ),
-);
+  );
+// The built home page arrives already rendered (prerender.mjs); the others start empty.
+if (root.hasChildNodes()) {
+  hydrateRoot(root, app);
+} else {
+  createRoot(root).render(app);
+}
