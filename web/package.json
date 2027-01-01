@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --project tsconfig.json && vite build",
+    "build": "tsc --project tsconfig.json && vite build && vite build --ssr src/home.tsx --outDir node_modules/.ssr && node prerender.mjs",
     "dev": "vite",
     "start": "node server.mjs",
     "typecheck": "tsc --noEmit --project tsconfig.json"
